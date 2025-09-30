@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Button, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { FlatList, GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { getAllTodos, getDBVersion, getSQLiteVersion, migrateDB } from "@/lib/db";
+import { getAllTodos, getDBVersion, getSQLiteVersion, insertTodo, migrateDB, updateTodo } from "@/lib/db";
 import { TodoItem, uuid } from "@/lib/types";
 import * as crypto from "expo-crypto";
 import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";
@@ -145,14 +145,19 @@ function TodoList() {
 
   const [filter, setFilter] = React.useState<FilterOptions>(FilterOptions.All);
 
-  const [filter, setFilter] = React.useState<String>();
-
-  const addTodo = (text: string) => {
-    setTodos([...todos, { id: crypto.randomUUID(), text: text, done: false, createdAt: new Date() }]);
+  const addTodo = async (text: string) => {
+    const id: string = crypto.randomUUID();
+    const createdAt: Date =  new Date();
+    const todo = await insertTodo(db, id, text, false, createdAt.toDateString());
+    setTodos([...todos, todo]);
   };
 
-  const toggleTodo = (id: uuid) => {
-    setTodos(todos.map(todo => todo.id === id ? { ...todo, done: !todo.done } : todo));
+  const toggleTodo = async (id: uuid) => {
+    const todo = todos.filter((todo: TodoItem) => todo.id === id)[0];
+    const todoItem = await updateTodo(db, id, !todo.done);
+    
+    setTodos(todos.map((todo: TodoItem) => todo?.id === id ? todoItem : todo));
+    
   };
 
   const filterTodos = () : TodoItem[] => {

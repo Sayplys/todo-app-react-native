@@ -55,4 +55,12 @@ export async function getAllTodos(db: SQLiteDatabase): Promise<TodoItem[]> {
     return result;
 }
 
+export async function insertTodo(db: SQLiteDatabase, id: string, text: string, done: boolean, createdAt: string){
+    return db.getFirstAsync<TodoItem>(`INSERT INTO todos (id, text, done, createdAt) VALUES ('${id}', '${text}', '${done ? 1 : 0}', '${createdAt}') RETURNING id, text, done, createdAt`);
+}
+
+export async function updateTodo(db: SQLiteDatabase, id: string, done: boolean){
+    return db.getFirstAsync<TodoItem>(`UPDATE todos SET done = '${done ? 1 : 0}' WHERE id = '${id}' RETURNING id, text, done, createdAt`);
+}
+
 
