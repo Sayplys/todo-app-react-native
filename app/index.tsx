@@ -65,6 +65,8 @@ export default function Index() {
     { id: crypto.randomUUID(), value: "Sample Todo 3", done: false },
   ]);
 
+  const [filter, setFilter] = React.useState<String>();
+
   const addTodo = (text: string) => {
     setTodos([...todos, { id: crypto.randomUUID(), value: text, done: false }]);
   };
@@ -72,6 +74,15 @@ export default function Index() {
   const toggleTodo = (id: uuid) => {
     setTodos(todos.map(todo => todo.id === id ? { ...todo, done: !todo.done } : todo));
   };
+
+  const filterTodos = () : TodoItem[] => {
+    if(filter === "pending")
+      return todos.filter((todo) => todo.done === false);
+    else if(filter === "done")
+      return todos.filter((todo) => todo.done === true);
+    else
+      return todos.sort((a, b) => a.done === b.done ? 0 : a.done ? 1 : -1)
+  }
 
   return (
     <SafeAreaProvider>
@@ -81,9 +92,14 @@ export default function Index() {
             TODO List
           </Text>
           <AddTodoForm addTodoHandler={addTodo} />
+          <View style={styles.filters}>
+            <Button title="Todos" onPress={()=>setFilter("all")}/>
+            <Button title="Pendentes" onPress={()=>setFilter("pending")}/>
+            <Button title="Concluídos" onPress={()=>setFilter("done")}/>
+          </View>
           <FlatList
             style={styles.list}
-            data={todos.sort((a, b) => a.done === b.done ? 0 : a.done ? 1 : -1)}
+            data={filterTodos()}
             renderItem={({ item }) => <ListItem todoItem={item} toggleTodo={toggleTodo} />}
           />
         </GestureHandlerRootView>
@@ -125,6 +141,13 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 20,
   },
+  filters: {
+    width: "100%",
+    paddingInline: 20,
+    paddingBlockStart: 10,
+    flexDirection: "row",
+    justifyContent: "space-around"
+  }
 });
 
 
